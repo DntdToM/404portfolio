@@ -3,7 +3,7 @@ import react from '@astrojs/react';
 
 export default defineConfig({
   output: 'static',
-  site: 'https://404portfolio.wuaze.com',
+  site: 'https://404portfolio-mu.vercel.app',
   integrations: [react()],
   build: {
     assets: '_astro',

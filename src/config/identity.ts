@@ -36,7 +36,7 @@ export const IDENTITY: IdentityConfig = {
     en: 'SECTOR 07 // SAIGON DARKROOM',
     vi: 'PHÂN KHU 07 // PHÒNG TỐI SÀI GÒN',
   },
-  domainPlaceholder: 'https://404portfolio.wuaze.com',
+  domainPlaceholder: 'https://404portfolio-mu.vercel.app',
   emailPlaceholder: 'bardai0710@gmail.com',
   formEndpointPlaceholder: 'https://formspree.io/f/mjyryvgp',
   pgpKeyId: '0x9F4C2E81A70D3B19',
