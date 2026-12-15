@@ -1,0 +1,248 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ContactTerminal from '@/components/terminal/ContactTerminal';
+import { en } from '@/i18n/en';
+import { vi } from '@/i18n/vi';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+function formatDate(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+---
+
+<BaseLayout
+  title="BLOG // LAB NOTES — OPTICAL VOID"
+  description={en.blog.sectionSubtitle}
+>
+  <section class="ov-blog-index ov-shell">
+    <div class="ov-blog-topbar ov-mono">
+      <a href="/" class="ov-blog-back">
+        <span class="ov-lang-en">{en.blog.backToVoid}</span>
+        <span class="ov-lang-vi">{vi.blog.backToVoid}</span>
+      </a>
+      <span>SRC/CONTENT/BLOG/*.MD ({posts.length})</span>
+    </div>
+
+    <header class="ov-blog-header">
+      <span class="ov-section-code">
+        <span class="ov-lang-en">{en.blog.sectionCode}</span>
+        <span class="ov-lang-vi">{vi.blog.sectionCode}</span>
+      </span>
+      <h1 class="ov-blog-page-title">
+        <span class="ov-lang-en">{en.blog.sectionTitle}</span>
+        <span class="ov-lang-vi">{vi.blog.sectionTitle}</span>
+      </h1>
+      <p class="ov-blog-page-sub">
+        <span class="ov-lang-en">{en.blog.sectionSubtitle}</span>
+        <span class="ov-lang-vi">{vi.blog.sectionSubtitle}</span>
+      </p>
+    </header>
+
+    {posts.length === 0 ? (
+      <p class="ov-blog-empty ov-mono">
+        <span class="ov-lang-en">{en.blog.emptyState}</span>
+        <span class="ov-lang-vi">{vi.blog.emptyState}</span>
+      </p>
+    ) : (
+      <ul class="ov-blog-feed">
+        {posts.map((post) => (
+          <li class="ov-blog-entry">
+            <a href={`/blog/${post.id}`} class="ov-blog-entry-link" data-scramble-link>
+              <div class="ov-blog-entry-meta ov-mono">
+                <span class="ov-blog-entry-date">{formatDate(post.data.pubDate)}</span>
+                <span class="ov-blog-entry-cat">[{post.data.lang.toUpperCase()}] {post.data.category}</span>
+              </div>
+
+              <div class="ov-blog-entry-body">
+                <h2 class="ov-blog-entry-title">
+                  <span class="ov-lang-en" data-scramble-text="en">{post.data.title}</span>
+                  <span class="ov-lang-vi" data-scramble-text="vi">{post.data.titleVi ?? post.data.title}</span>
+                </h2>
+                <p class="ov-blog-entry-desc">
+                  <span class="ov-lang-en">{post.data.description}</span>
+                  <span class="ov-lang-vi">{post.data.descriptionVi ?? post.data.description}</span>
+                </p>
+
+                {post.data.tags.length > 0 && (
+                  <div class="ov-blog-tags ov-mono">
+                    {post.data.tags.map((tag) => (
+                      <span class="ov-blog-tag">#{tag}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <span class="ov-blog-entry-cta ov-mono">
+                <span class="ov-lang-en">{en.blog.readPost}</span>
+                <span class="ov-lang-vi">{vi.blog.readPost}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  <ContactTerminal client:load />
+</BaseLayout>
+
+<style>
+  .ov-blog-index {
+    padding-top: calc(var(--hud-height) + clamp(1.75rem, 5vh, 3rem));
+    padding-bottom: 3rem;
+  }
+
+  .ov-blog-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--grid-hairline);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+  }
+
+  .ov-blog-back {
+    color: var(--prism-cyan);
+  }
+
+  .ov-blog-back:hover {
+    text-decoration: underline;
+  }
+
+  .ov-blog-header {
+    padding-block: clamp(1.75rem, 4vh, 2.75rem);
+    border-bottom: 1px solid var(--grid-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .ov-blog-page-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 5vw, 3.6rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    overflow-wrap: break-word;
+  }
+
+  .ov-blog-page-sub {
+    margin: 0;
+    max-width: 64ch;
+    color: var(--ink-muted);
+    font-size: clamp(0.9rem, 2.2vw, 1rem);
+    line-height: 1.65;
+  }
+
+  .ov-blog-feed {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ov-blog-entry {
+    border-bottom: 1px solid var(--grid-hairline);
+    transition: border-color 0.2s ease;
+  }
+
+  .ov-blog-entry:hover,
+  .ov-blog-entry:focus-within {
+    border-bottom-color: var(--prism-cyan);
+  }
+
+  .ov-blog-entry-link {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) auto;
+    gap: 1rem 2rem;
+    align-items: start;
+    padding-block: clamp(1.35rem, 3vw, 2rem);
+  }
+
+  .ov-blog-entry-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    min-width: 0;
+  }
+
+  .ov-blog-entry-date {
+    color: var(--prism-cyan);
+  }
+
+  .ov-blog-entry-cat {
+    color: var(--ink-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .ov-blog-entry-body {
+    min-width: 0;
+  }
+
+  .ov-blog-entry-title {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: clamp(1.18rem, 2.2vw, 1.65rem);
+    line-height: 1.25;
+    color: var(--ink-primary);
+    overflow-wrap: break-word;
+  }
+
+  .ov-blog-entry-desc {
+    margin: 0;
+    max-width: 64ch;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    overflow-wrap: break-word;
+  }
+
+  .ov-blog-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.8rem;
+    margin-top: 0.8rem;
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+  }
+
+  .ov-blog-tag {
+    border: 1px solid var(--grid-hairline);
+    padding: 0.14rem 0.42rem;
+  }
+
+  .ov-blog-entry-cta {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--grid-hairline-strong);
+    padding-bottom: 0.12rem;
+  }
+
+  .ov-blog-entry:hover .ov-blog-entry-cta {
+    color: var(--prism-magenta);
+    border-color: var(--prism-magenta);
+  }
+
+  @media (max-width: 860px) {
+    .ov-blog-entry-link {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    .ov-blog-entry-cta {
+      justify-self: start;
+    }
+  }
+</style>

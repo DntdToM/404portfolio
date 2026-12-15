@@ -1,0 +1,118 @@
+.ov-research {
+  padding-block: var(--section-space);
+}
+
+.ov-research-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.ov-research-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--grid-hairline);
+}
+
+.ov-research-row {
+  border-top: 1px solid var(--grid-hairline);
+  transition: border-color 0.2s ease;
+}
+
+.ov-research-row:hover,
+.ov-research-row:focus-within {
+  border-top-color: var(--prism-cyan);
+}
+
+.ov-research-link {
+  display: grid;
+  grid-template-columns: 64px minmax(140px, 175px) minmax(0, 1fr) auto;
+  gap: 0.9rem 1.5rem;
+  align-items: baseline;
+  padding-block: 1.5rem;
+}
+
+.ov-research-idx {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  color: var(--prism-cyan);
+}
+
+.ov-research-meta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+
+.ov-research-content {
+  min-width: 0;
+}
+
+.ov-research-title {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 2.15vw, 1.9rem);
+  line-height: 1.15;
+  color: var(--ink-primary);
+}
+
+.ov-research-abstract {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  max-width: 62ch;
+}
+
+.ov-research-cta {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--grid-hairline-strong);
+  padding-bottom: 0.12rem;
+}
+
+.ov-research-row:hover .ov-research-cta {
+  color: var(--prism-magenta);
+  border-color: var(--prism-magenta);
+}
+
+.ov-research-aside {
+  position: sticky;
+  top: calc(var(--hud-height) + 2rem);
+  min-width: 0;
+  border-top: 1px solid var(--grid-hairline);
+  border-bottom: 1px solid var(--grid-hairline);
+  padding-block: 1rem;
+}
+
+.ov-topology-digest {
+  margin: 0.65rem 0 0;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1024px) {
+  .ov-research-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ov-research-aside {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .ov-research-link {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+}

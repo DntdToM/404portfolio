@@ -1,0 +1,66 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { en } from '@/i18n/en';
+import { vi } from '@/i18n/vi';
+---
+
+<BaseLayout title="404 // SIGNAL LOST — OPTICAL VOID">
+  <section class="ov-not-found ov-shell">
+    <p class="ov-nf-code ov-mono">
+      <span class="ov-lang-en">{en.notFound.code}</span>
+      <span class="ov-lang-vi">{vi.notFound.code}</span>
+    </p>
+    <h1 class="ov-nf-title ov-display">
+      <span class="ov-lang-en">{en.notFound.title}</span>
+      <span class="ov-lang-vi">{vi.notFound.title}</span>
+    </h1>
+    <p class="ov-nf-desc">
+      <span class="ov-lang-en">{en.notFound.description}</span>
+      <span class="ov-lang-vi">{vi.notFound.description}</span>
+    </p>
+    <a href="/" class="ov-nf-link ov-mono">
+      <span class="ov-lang-en">{en.notFound.returnHome}</span>
+      <span class="ov-lang-vi">{vi.notFound.returnHome}</span>
+    </a>
+  </section>
+</BaseLayout>
+
+<style>
+  .ov-not-found {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-top: var(--hud-height);
+  }
+
+  .ov-nf-code {
+    margin: 0;
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    color: var(--prism-magenta);
+  }
+
+  .ov-nf-title {
+    margin: 0;
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    line-height: 0.96;
+  }
+
+  .ov-nf-desc {
+    margin: 0;
+    max-width: 52ch;
+    color: var(--ink-muted);
+  }
+
+  .ov-nf-link {
+    margin-top: 1rem;
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    color: var(--prism-cyan);
+    border-bottom: 1px solid var(--prism-cyan);
+    padding-bottom: 0.2rem;
+  }
+</style>

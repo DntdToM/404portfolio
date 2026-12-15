@@ -1,0 +1,193 @@
+---
+import { getCollection } from 'astro:content';
+import { en } from '@/i18n/en';
+import { vi } from '@/i18n/vi';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 4);
+
+function formatDate(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+---
+
+<section id="field-notes" class="ov-blog-home ov-shell" aria-label="Blog and Lab Notes">
+  <header class="ov-section-header">
+    <span class="ov-section-code">
+      <span class="ov-lang-en">{en.blog.sectionCode}</span>
+      <span class="ov-lang-vi">{vi.blog.sectionCode}</span>
+    </span>
+    <h2 class="ov-section-title">
+      <span class="ov-lang-en">{en.blog.sectionTitle}</span>
+      <span class="ov-lang-vi">{vi.blog.sectionTitle}</span>
+    </h2>
+    <p class="ov-section-sub">
+      <span class="ov-lang-en">{en.blog.sectionSubtitle}</span>
+      <span class="ov-lang-vi">{vi.blog.sectionSubtitle}</span>
+    </p>
+  </header>
+
+  {posts.length === 0 ? (
+    <p class="ov-blog-empty ov-mono">
+      <span class="ov-lang-en">{en.blog.emptyState}</span>
+      <span class="ov-lang-vi">{vi.blog.emptyState}</span>
+    </p>
+  ) : (
+    <ul class="ov-blog-list">
+      {posts.map((post) => (
+        <li class="ov-blog-row">
+          <a href={`/blog/${post.id}`} class="ov-blog-link" data-scramble-link>
+            <span class="ov-blog-date ov-mono">{formatDate(post.data.pubDate)}</span>
+            <span class="ov-blog-cat ov-mono">
+              [{post.data.lang.toUpperCase()}] {post.data.category}
+            </span>
+            <div class="ov-blog-content">
+              <h3 class="ov-blog-title">
+                <span class="ov-lang-en" data-scramble-text="en">{post.data.title}</span>
+                <span class="ov-lang-vi" data-scramble-text="vi">{post.data.titleVi ?? post.data.title}</span>
+              </h3>
+              <p class="ov-blog-desc">
+                <span class="ov-lang-en">{post.data.description}</span>
+                <span class="ov-lang-vi">{post.data.descriptionVi ?? post.data.description}</span>
+              </p>
+            </div>
+            <span class="ov-blog-cta ov-mono">
+              <span class="ov-lang-en">{en.blog.readPost}</span>
+              <span class="ov-lang-vi">{vi.blog.readPost}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <div class="ov-blog-all-row">
+    <a href="/blog" class="ov-blog-all-link ov-mono">
+      <span class="ov-lang-en">{en.blog.viewAll}</span>
+      <span class="ov-lang-vi">{vi.blog.viewAll}</span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .ov-blog-home {
+    padding-block: var(--section-space);
+  }
+
+  .ov-blog-empty {
+    color: var(--ink-muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+  }
+
+  .ov-blog-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--grid-hairline);
+  }
+
+  .ov-blog-row {
+    border-top: 1px solid var(--grid-hairline);
+    transition: border-color 0.2s ease;
+  }
+
+  .ov-blog-row:hover,
+  .ov-blog-row:focus-within {
+    border-top-color: var(--prism-cyan);
+  }
+
+  .ov-blog-link {
+    display: grid;
+    grid-template-columns: 108px minmax(140px, 210px) minmax(0, 1fr) auto;
+    gap: 0.85rem 1.5rem;
+    align-items: baseline;
+    padding-block: 1.45rem;
+  }
+
+  .ov-blog-date {
+    font-size: 0.76rem;
+    color: var(--prism-cyan);
+  }
+
+  .ov-blog-cat {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ov-blog-content {
+    min-width: 0;
+  }
+
+  .ov-blog-title {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: clamp(1.12rem, 1.85vw, 1.48rem);
+    line-height: 1.25;
+    color: var(--ink-primary);
+    overflow-wrap: break-word;
+  }
+
+  .ov-blog-desc {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+    max-width: 64ch;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+
+  .ov-blog-cta {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--grid-hairline-strong);
+    padding-bottom: 0.12rem;
+  }
+
+  .ov-blog-row:hover .ov-blog-cta {
+    color: var(--prism-magenta);
+    border-color: var(--prism-magenta);
+  }
+
+  .ov-blog-all-row {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .ov-blog-all-link {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--prism-cyan);
+    border-bottom: 1px solid var(--prism-cyan);
+    padding-bottom: 0.18rem;
+  }
+
+  .ov-blog-all-link:hover {
+    color: var(--prism-magenta);
+    border-color: var(--prism-magenta);
+  }
+
+  @media (max-width: 900px) {
+    .ov-blog-link {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.45rem;
+    }
+
+    .ov-blog-cta {
+      justify-self: start;
+      margin-top: 0.25rem;
+    }
+
+    .ov-blog-all-row {
+      justify-content: flex-start;
+    }
+  }
+</style>

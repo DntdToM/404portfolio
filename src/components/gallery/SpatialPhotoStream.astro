@@ -1,0 +1,388 @@
+---
+import { Picture } from 'astro:assets';
+import { PHOTO_PLATES } from '@/data/photos';
+import { en } from '@/i18n/en';
+import { vi } from '@/i18n/vi';
+import InversionLoupeOverlay from './InversionLoupeOverlay';
+import DarkroomLightbox from './DarkroomLightbox';
+
+const lightboxPlates = PHOTO_PLATES.map((plate) => ({
+  id: plate.id,
+  code: plate.code,
+  title: plate.title,
+  caption: plate.caption,
+  exif: plate.exif,
+  coordinates: plate.coordinates,
+  rawPngUrl: plate.rawPngUrl,
+  sha256: plate.sha256,
+  width: plate.width,
+  height: plate.height,
+}));
+---
+
+<section id="plates-stream" class="ov-gallery ov-shell" aria-label="Darkroom Plates">
+  <header class="ov-section-header">
+    <span class="ov-section-code">
+      <span class="ov-lang-en">{en.gallery.sectionCode}</span>
+      <span class="ov-lang-vi">{vi.gallery.sectionCode}</span>
+    </span>
+    <h2 class="ov-section-title">
+      <span class="ov-lang-en">{en.gallery.sectionTitle}</span>
+      <span class="ov-lang-vi">{vi.gallery.sectionTitle}</span>
+    </h2>
+    <p class="ov-section-sub">
+      <span class="ov-lang-en">{en.gallery.sectionSubtitle}</span>
+      <span class="ov-lang-vi">{vi.gallery.sectionSubtitle}</span>
+    </p>
+  </header>
+
+  <p class="ov-loupe-hint ov-mono">
+    <span class="ov-crosshair" aria-hidden="true"></span>
+    <span class="ov-lang-en">{en.gallery.loupeHint}</span>
+    <span class="ov-lang-vi">{vi.gallery.loupeHint}</span>
+  </p>
+
+  <div class="ov-plates-grid">
+    {PHOTO_PLATES.map((plate, index) => (
+      <article
+        class={`ov-plate ov-plate--${plate.layout.colSpan}`}
+        data-parallax-speed={plate.layout.parallaxSpeed}
+      >
+        <div class="ov-plate-header ov-mono">
+          <span>{plate.code}</span>
+          <span>{plate.coordinates}</span>
+        </div>
+
+        <button
+          type="button"
+          class="ov-plate-trigger"
+          data-open-plate={index}
+          aria-label={`${plate.code}: ${plate.title.en}`}
+        >
+          <span class="ov-corner-mark ov-corner-tl" aria-hidden="true">+</span>
+          <span class="ov-corner-mark ov-corner-br" aria-hidden="true">+</span>
+          <Picture
+            src={plate.image}
+            formats={['avif', 'webp']}
+            quality={100}
+            alt={plate.title.en}
+            widths={[960, 1600, plate.width]}
+            sizes="(max-width: 760px) 100vw, 65vw"
+            class="ov-plate-img"
+            data-loupe-img
+            loading={index === 0 ? 'eager' : 'lazy'}
+          />
+        </button>
+
+        <div class="ov-plate-meta">
+          <div class="ov-plate-title-row">
+            <h3 class="ov-plate-title ov-display">
+              <span class="ov-lang-en">{plate.title.en}</span>
+              <span class="ov-lang-vi">{plate.title.vi}</span>
+            </h3>
+            <span class="ov-plate-exif ov-mono">
+              {plate.exif.focal} · {plate.exif.aperture} · {plate.exif.shutter} · ISO {plate.exif.iso}
+            </span>
+          </div>
+
+          <p class="ov-plate-caption">
+            <span class="ov-lang-en">{plate.caption.en}</span>
+            <span class="ov-lang-vi">{plate.caption.vi}</span>
+          </p>
+
+          <div class="ov-plate-telemetry ov-mono">
+            <span class="ov-plate-sha" title={plate.sha256}>
+              SHA-256: {plate.sha256.slice(0, 16)}…{plate.sha256.slice(-8)}
+            </span>
+
+            <div class="ov-plate-actions">
+              <button
+                type="button"
+                class="ov-inline-action"
+                data-verify-plate
+                data-raw-url={plate.rawPngUrl}
+                data-expected-sha={plate.sha256}
+              >
+                <span class="ov-lang-en">{en.gallery.verifyAction}</span>
+                <span class="ov-lang-vi">{vi.gallery.verifyAction}</span>
+              </button>
+
+              <button
+                type="button"
+                class="ov-inline-action ov-inline-inspect"
+                data-open-plate={index}
+              >
+                <span class="ov-lang-en">{en.gallery.inspectAction}</span>
+                <span class="ov-lang-vi">{vi.gallery.inspectAction}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <InversionLoupeOverlay client:load />
+  <DarkroomLightbox client:load plates={lightboxPlates} />
+</section>
+
+<script>
+  import { verifyBufferSha256 } from '@/forensics/pixelAnalyzer';
+  import { en } from '@/i18n/en';
+  import { vi } from '@/i18n/vi';
+
+  function setBilingualBtnText(btn: HTMLButtonElement, enText: string, viText: string) {
+    const enSpan = btn.querySelector<HTMLElement>('.ov-lang-en');
+    const viSpan = btn.querySelector<HTMLElement>('.ov-lang-vi');
+    if (enSpan && viSpan) {
+      enSpan.textContent = enText;
+      viSpan.textContent = viText;
+    } else {
+      btn.textContent = enText;
+    }
+  }
+
+  function bindGalleryActions() {
+    document.querySelectorAll<HTMLButtonElement>('[data-open-plate]').forEach((btn) => {
+      if (btn.dataset.bound === '1') return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        const idx = Number.parseInt(btn.dataset.openPlate ?? '0', 10);
+        window.dispatchEvent(new CustomEvent('ov:open-lightbox', { detail: { index: idx } }));
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-verify-plate]').forEach((btn) => {
+      if (btn.dataset.bound === '1') return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', async () => {
+        const rawUrl = btn.dataset.rawUrl;
+        const expected = btn.dataset.expectedSha;
+        if (!rawUrl || !expected) return;
+
+        setBilingualBtnText(btn, en.gallery.verifying, vi.gallery.verifying);
+        btn.disabled = true;
+
+        try {
+          const res = await fetch(rawUrl);
+          const buf = await res.arrayBuffer();
+          const check = await verifyBufferSha256(buf, expected);
+          setBilingualBtnText(
+            btn,
+            check.verified ? en.gallery.verifiedOk : en.gallery.verifiedFail,
+            check.verified ? vi.gallery.verifiedOk : vi.gallery.verifiedFail
+          );
+          btn.dataset.verifyState = check.verified ? 'ok' : 'fail';
+        } catch {
+          setBilingualBtnText(btn, en.gallery.verifiedFail, vi.gallery.verifiedFail);
+          btn.dataset.verifyState = 'fail';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  bindGalleryActions();
+  document.addEventListener('astro:page-load', bindGalleryActions);
+</script>
+
+<style>
+  .ov-gallery {
+    padding-block: var(--section-space);
+  }
+
+  .ov-loupe-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 2.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+  }
+
+  .ov-plates-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(3rem, 7vw, 6.5rem) clamp(1rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+
+  .ov-plate {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ov-plate--wide {
+    grid-column: 7 / span 5;
+  }
+
+  .ov-plate--tall {
+    grid-column: 1 / span 5;
+  }
+
+  .ov-plate--offset-right {
+    grid-column: 7 / span 6;
+    margin-top: clamp(2rem, 8vh, 6rem);
+  }
+
+  .ov-plate--center-narrow {
+    grid-column: 1 / span 5;
+  }
+
+  .ov-plate--panoramic {
+    grid-column: 3 / span 10;
+  }
+
+  .ov-plate-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--grid-hairline);
+  }
+
+  .ov-plate-trigger {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--grid-hairline);
+    background: transparent;
+    cursor: crosshair;
+    overflow: hidden;
+  }
+
+  .ov-plate-trigger :global(picture) {
+    display: block;
+    width: 100%;
+  }
+
+  /* Strict natural aspect ratio so WebGL Inversion Loupe maps 1:1 */
+  .ov-plate-trigger :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: var(--plate-filter);
+    transition: filter 0.35s ease;
+  }
+
+  .ov-corner-mark {
+    position: absolute;
+    z-index: 2;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--prism-cyan);
+    pointer-events: none;
+    opacity: 0.75;
+  }
+
+  .ov-corner-tl {
+    top: 6px;
+    left: 8px;
+  }
+
+  .ov-corner-br {
+    bottom: 6px;
+    right: 8px;
+  }
+
+  .ov-plate-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .ov-plate-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .ov-plate-title {
+    margin: 0;
+    font-weight: 700;
+    font-size: clamp(1.25rem, 2vw, 1.75rem);
+    line-height: 1.12;
+  }
+
+  .ov-plate-exif {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+
+  .ov-plate-caption {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    max-width: 56ch;
+  }
+
+  .ov-plate-telemetry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--grid-hairline);
+    font-size: 0.68rem;
+  }
+
+  .ov-plate-sha {
+    color: var(--ink-muted);
+  }
+
+  .ov-plate-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .ov-inline-action {
+    appearance: none;
+    background: transparent;
+    border: none;
+    padding: 0.15rem 0;
+    color: var(--ink-primary);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    border-bottom: 1px solid var(--grid-hairline-strong);
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .ov-inline-action:hover {
+    color: var(--prism-cyan);
+    border-color: var(--prism-cyan);
+  }
+
+  .ov-inline-action[data-verify-state='ok'] {
+    color: var(--status-ok);
+    border-color: var(--status-ok);
+  }
+
+  .ov-inline-action[data-verify-state='fail'] {
+    color: var(--status-warn);
+    border-color: var(--status-warn);
+  }
+
+  @media (max-width: 900px) {
+    .ov-plate--wide,
+    .ov-plate--tall,
+    .ov-plate--offset-right,
+    .ov-plate--center-narrow,
+    .ov-plate--panoramic {
+      grid-column: 1 / -1;
+      margin-top: 0;
+    }
+  }
+</style>

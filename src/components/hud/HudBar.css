@@ -1,0 +1,148 @@
+.ov-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  min-height: var(--hud-height);
+  background: var(--bg-elevated);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--grid-hairline);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+.ov-hud-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  min-height: var(--hud-height);
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter-x);
+}
+
+.ov-hud-left {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-shrink: 0;
+}
+
+.ov-hud-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-primary);
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ov-hud-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.ov-hud-link {
+  color: var(--ink-muted);
+  transition: color 0.2s ease;
+  white-space: nowrap;
+}
+
+.ov-hud-link:hover,
+.ov-hud-link:focus-visible {
+  color: var(--prism-cyan);
+}
+
+.ov-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.ov-hud-coords {
+  color: var(--ink-muted);
+  white-space: nowrap;
+  padding-right: 0.5rem;
+  border-right: 1px solid var(--grid-hairline);
+}
+
+.ov-hud-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--grid-hairline);
+  color: var(--ink-primary);
+  padding: 0.28rem 0.58rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.ov-hud-btn:hover,
+.ov-hud-btn:focus-visible {
+  border-color: var(--prism-cyan);
+  color: var(--prism-cyan);
+}
+
+.ov-hud-btn[data-testid='toggle-mode-btn'] {
+  border-color: color-mix(in srgb, var(--prism-cyan) 48%, transparent);
+  color: var(--prism-cyan);
+}
+
+.ov-hud-btn[aria-pressed='true'] {
+  border-color: var(--prism-magenta);
+  color: var(--prism-magenta);
+}
+
+.ov-hud-cli-btn {
+  color: var(--ink-muted);
+  border-color: transparent;
+}
+
+.ov-hud-cli-btn:hover {
+  color: var(--prism-cyan);
+  border-color: var(--grid-hairline);
+}
+
+@media (max-width: 900px) {
+  .ov-hud-coords,
+  .ov-hud-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .ov-hud {
+    font-size: 0.64rem;
+    letter-spacing: 0.05em;
+  }
+
+  .ov-hud-right {
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .ov-hud-btn {
+    padding: 0.24rem 0.44rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+  }
+
+  .ov-hud-cli-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 350px) {
+  .ov-hud-inner {
+    flex-wrap: wrap;
+    padding-block: 0.45rem;
+  }
+}

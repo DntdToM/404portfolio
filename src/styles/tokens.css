@@ -1,0 +1,71 @@
+:root,
+[data-mode='optic'] {
+  --bg-void: #020203;
+  --bg-elevated: rgba(4, 4, 7, 0.88);
+  --ink-primary: #f5f6fa;
+  --ink-muted: #a4aab8;
+  --ink-ghost: rgba(245, 246, 250, 0.28);
+  --grid-hairline: rgba(255, 255, 255, 0.055);
+  --grid-hairline-strong: rgba(255, 255, 255, 0.22);
+  --grid-crosshair: rgba(255, 255, 255, 0.24);
+
+  --prism-magenta: #ff2a6d;
+  --prism-cyan: #00f0ff;
+  --prism-violet: #cfd5e2;
+  --status-ok: #00f0ff;
+  --status-warn: #ff2a6d;
+
+  --selection-bg: #ebedf3;
+  --selection-fg: #020203;
+
+  --hero-kicker-ink: rgba(245, 246, 250, 0.76);
+  --hero-void-gradient: linear-gradient(180deg, #ffffff 30%, #cfd5e2 100%);
+  --hero-void-stroke: 0.6px rgba(255, 255, 255, 0.35);
+  --hero-dispersion-filter:
+    drop-shadow(-1.5px 0 0 rgba(0, 240, 255, 0.65))
+    drop-shadow(1.5px 0 0 rgba(255, 42, 109, 0.65));
+
+  --plate-filter: none;
+  --forensic-grid-opacity: 1;
+}
+
+[data-mode='forensic'] {
+  --bg-void: #ecece6;
+  --bg-elevated: rgba(236, 236, 230, 0.9);
+  --ink-primary: #090a0d;
+  --ink-muted: #424652;
+  --ink-ghost: rgba(9, 10, 13, 0.3);
+  --grid-hairline: rgba(9, 10, 13, 0.14);
+  --grid-hairline-strong: rgba(9, 10, 13, 0.36);
+  --grid-crosshair: rgba(9, 10, 13, 0.32);
+
+  --prism-magenta: #c2144e;
+  --prism-cyan: #007782;
+  --prism-violet: #434752;
+  --status-ok: #007782;
+  --status-warn: #c2144e;
+
+  --selection-bg: #111318;
+  --selection-fg: #ecece6;
+
+  --hero-kicker-ink: rgba(9, 10, 13, 0.72);
+  --hero-void-gradient: linear-gradient(180deg, #090a0d 20%, #434752 100%);
+  --hero-void-stroke: 0px transparent;
+  --hero-dispersion-filter:
+    drop-shadow(-1.5px 0 0 rgba(0, 119, 130, 0.36))
+    drop-shadow(1.5px 0 0 rgba(194, 20, 78, 0.34));
+
+  /* Scoped strictly to plate media — never on html/body */
+  --plate-filter: grayscale(1) invert(1) contrast(1.08);
+  --forensic-grid-opacity: 1;
+}
+
+:root {
+  --font-display: 'Syne', 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --hud-height: 52px;
+  --gutter-x: clamp(1.25rem, 4vw, 4rem);
+  --section-space: clamp(5rem, 12vh, 9.5rem);
+}

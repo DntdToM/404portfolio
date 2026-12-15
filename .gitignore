@@ -1,0 +1,23 @@
+# Dependencies & build output
+node_modules/
+.astro/
+dist/
+.vercel/
+
+# Environment & certificates / secrets (never commit to GitHub)
+.env
+.env.*
+crts/
+*.key
+*.pem
+*.crt
+*.pfx
+*.p12
+*.zip
+
+# Raw source photography already compiled into src/assets/photos/plate-*.png
+.img/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db

@@ -1,0 +1,256 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { RESEARCH_LOGS, type ResearchLog } from '@/data/researchLogs';
+import { en } from '@/i18n/en';
+import { vi } from '@/i18n/vi';
+import WireframeTopology from '@/components/research/WireframeTopology';
+import ContactTerminal from '@/components/terminal/ContactTerminal';
+
+export function getStaticPaths() {
+  return RESEARCH_LOGS.map((log) => ({
+    params: { slug: log.slug },
+    props: { log },
+  }));
+}
+
+interface Props {
+  log: ResearchLog;
+}
+
+const { log } = Astro.props;
+---
+
+<BaseLayout title={`${log.index} — ${log.title.en} | OPTICAL VOID`} description={log.abstract.en}>
+  <article class="ov-log-page ov-shell">
+    <div class="ov-log-back-row ov-mono">
+      <a href="/#research-index" class="ov-log-back">
+        <span class="ov-lang-en">{en.research.backToVoid}</span>
+        <span class="ov-lang-vi">{vi.research.backToVoid}</span>
+      </a>
+      <span>{log.index} // {log.tag}</span>
+    </div>
+
+    <header class="ov-log-header">
+      <div class="ov-log-meta-grid ov-mono">
+        <div>
+          <span class="ov-log-k">
+            <span class="ov-lang-en">{en.research.yearLabel}</span>
+            <span class="ov-lang-vi">{vi.research.yearLabel}</span>
+          </span>
+          <span>{log.year}</span>
+        </div>
+        <div>
+          <span class="ov-log-k">
+            <span class="ov-lang-en">{en.research.severityLabel}</span>
+            <span class="ov-lang-vi">{vi.research.severityLabel}</span>
+          </span>
+          <span>{log.severity}</span>
+        </div>
+        <div>
+          <span class="ov-log-k">
+            <span class="ov-lang-en">{en.research.hashLabel}</span>
+            <span class="ov-lang-vi">{vi.research.hashLabel}</span>
+          </span>
+          <span>{log.digest}</span>
+        </div>
+      </div>
+
+      <h1 class="ov-log-title ov-display">
+        <span class="ov-lang-en">{log.title.en}</span>
+        <span class="ov-lang-vi">{log.title.vi}</span>
+      </h1>
+
+      <p class="ov-log-abstract">
+        <span class="ov-lang-en">{log.abstract.en}</span>
+        <span class="ov-lang-vi">{log.abstract.vi}</span>
+      </p>
+    </header>
+
+    <div class="ov-log-grid">
+      <div class="ov-log-body">
+        {log.sections.map((section) => (
+          <section class="ov-log-section">
+            <h2 class="ov-log-h2 ov-display">
+              <span class="ov-lang-en">{section.heading.en}</span>
+              <span class="ov-lang-vi">{section.heading.vi}</span>
+            </h2>
+
+            <div class="ov-lang-en">
+              {section.paragraphs.en.map((p) => (
+                <p class="ov-log-p">{p}</p>
+              ))}
+            </div>
+
+            <div class="ov-lang-vi">
+              {section.paragraphs.vi.map((p) => (
+                <p class="ov-log-p">{p}</p>
+              ))}
+            </div>
+
+            {section.codeSnippet && (
+              <pre class="ov-log-code ov-mono"><code>{section.codeSnippet}</code></pre>
+            )}
+          </section>
+        ))}
+      </div>
+
+      <aside class="ov-log-aside">
+        <WireframeTopology
+          nodes={log.topology.nodes}
+          edges={log.topology.edges}
+          label={`${log.index} // TOPOLOGY`}
+        />
+      </aside>
+    </div>
+  </article>
+
+  <ContactTerminal client:load />
+</BaseLayout>
+
+<style>
+  .ov-log-page {
+    padding-top: calc(var(--hud-height) + clamp(1.75rem, 5vh, 3rem));
+    padding-bottom: 3rem;
+  }
+
+  .ov-log-back-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--grid-hairline);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+  }
+
+  .ov-log-back {
+    color: var(--prism-cyan);
+  }
+
+  .ov-log-back:hover {
+    text-decoration: underline;
+  }
+
+  .ov-log-header {
+    padding-block: clamp(1.75rem, 4vh, 2.5rem);
+    border-bottom: 1px solid var(--grid-hairline);
+  }
+
+  .ov-log-meta-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 2.75rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .ov-log-meta-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ov-log-k {
+    color: var(--ink-muted);
+    font-size: 0.65rem;
+  }
+
+  .ov-log-title {
+    margin: 0 0 1.25rem;
+    font-weight: 700;
+    font-size: clamp(1.45rem, 5.2vw, 3.4rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    max-width: 24ch;
+    overflow-wrap: break-word;
+  }
+
+  .ov-log-abstract {
+    margin: 0;
+    max-width: 64ch;
+    color: var(--ink-muted);
+    font-size: clamp(0.92rem, 2.4vw, 1rem);
+    line-height: 1.65;
+    overflow-wrap: break-word;
+  }
+
+  .ov-log-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 3rem;
+    padding-top: 2.5rem;
+    align-items: start;
+  }
+
+  .ov-log-body,
+  .ov-log-section {
+    min-width: 0;
+  }
+
+  .ov-log-section {
+    margin-bottom: 2.5rem;
+  }
+
+  .ov-log-h2 {
+    margin: 0 0 0.85rem;
+    font-size: clamp(1.2rem, 3.8vw, 2.2rem);
+    line-height: 1.16;
+    letter-spacing: -0.015em;
+    overflow-wrap: break-word;
+  }
+
+  .ov-log-p {
+    margin: 0 0 1rem;
+    max-width: 66ch;
+    color: color-mix(in srgb, var(--ink-primary) 86%, var(--ink-muted));
+    line-height: 1.75;
+    overflow-wrap: break-word;
+  }
+
+  .ov-log-code {
+    margin: 1.25rem 0 0;
+    padding: 1rem 1.15rem;
+    max-width: 100%;
+    border-left: 1px solid var(--prism-cyan);
+    border-top: 1px solid var(--grid-hairline);
+    border-bottom: 1px solid var(--grid-hairline);
+    background: rgba(255, 255, 255, 0.02);
+    font-size: 0.74rem;
+    line-height: 1.65;
+    overflow-x: auto;
+    color: var(--ink-primary);
+  }
+
+  .ov-log-aside {
+    position: sticky;
+    top: calc(var(--hud-height) + 2rem);
+    min-width: 0;
+    border-top: 1px solid var(--grid-hairline);
+    border-bottom: 1px solid var(--grid-hairline);
+    padding-block: 1rem;
+  }
+
+  @media (max-width: 960px) {
+    .ov-log-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    .ov-log-aside {
+      position: static;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ov-log-code {
+      font-size: 0.68rem;
+      padding: 0.85rem 0.9rem;
+    }
+  }
+</style>

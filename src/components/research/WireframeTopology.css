@@ -1,0 +1,31 @@
+.ov-topology-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.ov-topology-label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--prism-cyan);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ov-topology-svg {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 960px) {
+  .ov-topology-frame {
+    max-width: 420px;
+  }
+}

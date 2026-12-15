@@ -1,0 +1,131 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { IDENTITY } from '@/config/identity';
+import { en } from '@/i18n/en';
+import VoidPrismCanvas from '@/components/hud/VoidPrismCanvas';
+import HudBar from '@/components/hud/HudBar';
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = IDENTITY.siteTitle,
+  description = en.meta.description,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-mode="optic" data-locale="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#020203" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script is:inline>
+      (function () {
+        try {
+          var mode = localStorage.getItem('ov-mode') === 'forensic' ? 'forensic' : 'optic';
+          var locale = localStorage.getItem('ov-locale') === 'vi' ? 'vi' : 'en';
+          var root = document.documentElement;
+          root.setAttribute('data-mode', mode);
+          root.setAttribute('data-locale', locale);
+          root.setAttribute('lang', locale);
+        } catch (e) {}
+      })();
+    </script>
+
+    <ClientRouter />
+  </head>
+  <body>
+    <VoidPrismCanvas client:load transition:persist="void-webgl" />
+    <div class="ov-grain-layer" aria-hidden="true"></div>
+    <div class="ov-forensic-grid" aria-hidden="true"></div>
+
+    <HudBar client:load transition:persist="ov-hud" />
+
+    <main>
+      <slot />
+    </main>
+
+    <script>
+      import { syncAttributesFromStorage } from '@/motion/viewportStore';
+      import { destroyMotionEngine, initMotionEngine } from '@/motion/lenisController';
+      import { initScrambleLinks } from '@/motion/hexScramble';
+
+      let cleanupScrambleLinks: (() => void) | null = null;
+
+      const syncBackdropScrollDim = () => {
+        const h = Math.max(window.innerHeight || 800, 480);
+        const y = window.scrollY || 0;
+        const progress = Math.min(Math.max((y - h * 0.12) / (h * 0.55), 0), 1);
+        const opacity = 1 - progress * 0.64;
+        document.documentElement.style.setProperty('--void-backdrop-opacity', opacity.toFixed(3));
+      };
+
+      let scrollTicking = false;
+      const onScrollDim = () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        window.requestAnimationFrame(() => {
+          scrollTicking = false;
+          syncBackdropScrollDim();
+        });
+      };
+
+      window.addEventListener('scroll', onScrollDim, { passive: true });
+      window.addEventListener('resize', onScrollDim, { passive: true });
+
+      let bootedPage = false;
+      const bootCurrentPage = () => {
+        if (bootedPage) return;
+        bootedPage = true;
+        syncAttributesFromStorage();
+        syncBackdropScrollDim();
+        initMotionEngine();
+        cleanupScrambleLinks?.();
+        cleanupScrambleLinks = initScrambleLinks();
+      };
+
+      document.addEventListener('astro:before-swap', (ev) => {
+        bootedPage = false;
+        destroyMotionEngine();
+        cleanupScrambleLinks?.();
+        cleanupScrambleLinks = null;
+        const swapEv = ev as unknown as { newDocument?: Document };
+        if (swapEv.newDocument) {
+          syncAttributesFromStorage(swapEv.newDocument);
+        }
+      });
+
+      document.addEventListener('astro:after-swap', () => {
+        bootedPage = false;
+        syncAttributesFromStorage();
+        syncBackdropScrollDim();
+      });
+
+      document.addEventListener('astro:page-load', () => {
+        bootCurrentPage();
+      });
+
+      if (document.readyState !== 'loading') {
+        queueMicrotask(bootCurrentPage);
+      }
+    </script>
+  </body>
+</html>

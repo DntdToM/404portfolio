@@ -1,0 +1,16 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import VoidHero from '@/components/hero/VoidHero.astro';
+import SpatialPhotoStream from '@/components/gallery/SpatialPhotoStream.astro';
+import ResearchIndex from '@/components/research/ResearchIndex';
+import FieldNotesSection from '@/components/blog/FieldNotesSection.astro';
+import ContactTerminal from '@/components/terminal/ContactTerminal';
+---
+
+<BaseLayout>
+  <VoidHero />
+  <SpatialPhotoStream />
+  <ResearchIndex client:load />
+  <FieldNotesSection />
+  <ContactTerminal client:load />
+</BaseLayout>

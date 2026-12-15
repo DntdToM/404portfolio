@@ -1,0 +1,409 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ContactTerminal from '@/components/terminal/ContactTerminal';
+import { en } from '@/i18n/en';
+import { vi } from '@/i18n/vi';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+
+const wordCount = (post.body ?? '').trim().split(/\s+/).filter(Boolean).length;
+const readMinutes = Math.max(1, Math.round(wordCount / 180));
+const dateStr = post.data.pubDate.toISOString().slice(0, 10);
+---
+
+<BaseLayout
+  title={`${post.data.titleVi ?? post.data.title} | BLOG — OPTICAL VOID`}
+  description={post.data.description}
+>
+  <article class="ov-post-page ov-shell">
+    <div class="ov-post-backrow ov-mono">
+      <a href="/blog" class="ov-post-back">
+        <span class="ov-lang-en">{en.blog.backToBlog}</span>
+        <span class="ov-lang-vi">{vi.blog.backToBlog}</span>
+      </a>
+      <span>{dateStr} // {readMinutes} <span class="ov-lang-en">{en.blog.minRead}</span><span class="ov-lang-vi">{vi.blog.minRead}</span></span>
+    </div>
+
+    <header class="ov-post-header">
+      <div class="ov-post-meta ov-mono">
+        <div>
+          <span class="ov-post-k">
+            <span class="ov-lang-en">{en.blog.publishedLabel}</span>
+            <span class="ov-lang-vi">{vi.blog.publishedLabel}</span>
+          </span>
+          <span>{dateStr}</span>
+        </div>
+        <div>
+          <span class="ov-post-k">
+            <span class="ov-lang-en">{en.blog.categoryLabel}</span>
+            <span class="ov-lang-vi">{vi.blog.categoryLabel}</span>
+          </span>
+          <span>{post.data.category}</span>
+        </div>
+        {post.data.tags.length > 0 && (
+          <div>
+            <span class="ov-post-k">
+              <span class="ov-lang-en">{en.blog.tagsLabel}</span>
+              <span class="ov-lang-vi">{vi.blog.tagsLabel}</span>
+            </span>
+            <span>{post.data.tags.map((t) => `#${t}`).join(' ')}</span>
+          </div>
+        )}
+      </div>
+
+      <h1 class="ov-post-title">
+        <span class="ov-lang-en">{post.data.title}</span>
+        <span class="ov-lang-vi">{post.data.titleVi ?? post.data.title}</span>
+      </h1>
+
+      <p class="ov-post-desc">
+        <span class="ov-lang-en">{post.data.description}</span>
+        <span class="ov-lang-vi">{post.data.descriptionVi ?? post.data.description}</span>
+      </p>
+
+      {post.data.lang === 'vi' && (
+        <p class="ov-post-lang-notice ov-mono ov-lang-en">{en.blog.langNoteVi}</p>
+      )}
+      {post.data.lang === 'en' && (
+        <p class="ov-post-lang-notice ov-mono ov-lang-vi">{vi.blog.langNoteEn}</p>
+      )}
+    </header>
+
+    <div class="ov-post-layout">
+      <div class="ov-prose">
+        <Content />
+      </div>
+
+      {tocHeadings.length > 0 && (
+        <aside class="ov-post-aside" aria-label="Table of contents">
+          <div class="ov-post-toc-head ov-mono">
+            <span class="ov-crosshair" aria-hidden="true" />
+            <span>
+              <span class="ov-lang-en">{en.blog.tocTitle}</span>
+              <span class="ov-lang-vi">{vi.blog.tocTitle}</span>
+            </span>
+          </div>
+          <nav class="ov-post-toc">
+            <ul>
+              {tocHeadings.map((h) => (
+                <li class:list={['ov-toc-item', h.depth === 3 && 'ov-toc-item--sub']}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+      )}
+    </div>
+  </article>
+
+  <ContactTerminal client:load />
+</BaseLayout>
+
+<style>
+  .ov-post-page {
+    padding-top: calc(var(--hud-height) + clamp(1.75rem, 5vh, 3rem));
+    padding-bottom: 3rem;
+  }
+
+  .ov-post-backrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--grid-hairline);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+  }
+
+  .ov-post-back {
+    color: var(--prism-cyan);
+  }
+
+  .ov-post-back:hover {
+    text-decoration: underline;
+  }
+
+  .ov-post-header {
+    padding-block: clamp(1.75rem, 4vh, 2.5rem);
+    border-bottom: 1px solid var(--grid-hairline);
+  }
+
+  .ov-post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.1rem 2.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+
+  .ov-post-meta > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ov-post-k {
+    color: var(--ink-muted);
+    font-size: 0.65rem;
+  }
+
+  .ov-post-title {
+    margin: 0 0 1rem;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: clamp(1.55rem, 4.2vw, 2.85rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    max-width: 28ch;
+    overflow-wrap: break-word;
+  }
+
+  .ov-post-desc {
+    margin: 0;
+    max-width: 66ch;
+    color: var(--ink-muted);
+    font-size: clamp(0.92rem, 2.2vw, 1.02rem);
+    line-height: 1.65;
+  }
+
+  .ov-post-lang-notice {
+    margin: 1rem 0 0;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--prism-cyan);
+  }
+
+  .ov-post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: 3rem;
+    padding-top: 2.5rem;
+    align-items: start;
+  }
+
+  .ov-prose {
+    min-width: 0;
+    max-width: 74ch;
+    color: var(--ink-primary);
+    font-size: 0.98rem;
+    line-height: 1.8;
+    overflow-wrap: break-word;
+  }
+
+  .ov-prose :global(h2) {
+    margin: 2.4rem 0 0.85rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--grid-hairline);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: clamp(1.22rem, 3vw, 1.65rem);
+    line-height: 1.25;
+    color: var(--ink-primary);
+    scroll-margin-top: calc(var(--hud-height) + 1.5rem);
+  }
+
+  .ov-prose :global(h3) {
+    margin: 1.75rem 0 0.65rem;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: clamp(1.04rem, 2.4vw, 1.25rem);
+    line-height: 1.3;
+    color: var(--prism-cyan);
+    scroll-margin-top: calc(var(--hud-height) + 1.5rem);
+  }
+
+  .ov-prose :global(p) {
+    margin: 0 0 1.1rem;
+    color: color-mix(in srgb, var(--ink-primary) 86%, var(--ink-muted));
+  }
+
+  .ov-prose :global(strong) {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .ov-prose :global(a) {
+    color: var(--prism-cyan);
+    border-bottom: 1px solid color-mix(in srgb, var(--prism-cyan) 45%, transparent);
+  }
+
+  .ov-prose :global(a:hover) {
+    color: var(--prism-magenta);
+    border-color: var(--prism-magenta);
+  }
+
+  .ov-prose :global(ul),
+  .ov-prose :global(ol) {
+    margin: 0 0 1.25rem;
+    padding-left: 1.35rem;
+    color: color-mix(in srgb, var(--ink-primary) 86%, var(--ink-muted));
+  }
+
+  .ov-prose :global(li) {
+    margin-bottom: 0.45rem;
+  }
+
+  .ov-prose :global(blockquote) {
+    margin: 1.4rem 0;
+    padding: 0.85rem 1.15rem;
+    border-left: 2px solid var(--prism-cyan);
+    background: color-mix(in srgb, var(--prism-cyan) 5%, transparent);
+    color: var(--ink-primary);
+  }
+
+  .ov-prose :global(blockquote p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .ov-prose :global(hr) {
+    border: 0;
+    border-top: 1px solid var(--grid-hairline);
+    margin: 2rem 0;
+  }
+
+  .ov-prose :global(:not(pre) > code) {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    padding: 0.12rem 0.36rem;
+    border: 1px solid var(--grid-hairline);
+    color: var(--prism-cyan);
+    background: color-mix(in srgb, var(--bg-void) 60%, var(--grid-hairline));
+    word-break: break-word;
+  }
+
+  .ov-prose :global(pre) {
+    margin: 1.25rem 0 1.5rem;
+    padding: 1rem 1.15rem;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--grid-hairline);
+    border-left: 2px solid var(--prism-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+  }
+
+  .ov-prose :global(pre code) {
+    font-family: inherit;
+  }
+
+  .ov-prose :global(img) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4rem 0 1.6rem;
+    border: 1px solid var(--grid-hairline-strong);
+  }
+
+  .ov-prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.35rem 0 1.6rem;
+    font-size: 0.86rem;
+    display: block;
+    overflow-x: auto;
+  }
+
+  .ov-prose :global(th),
+  .ov-prose :global(td) {
+    border: 1px solid var(--grid-hairline);
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+    color: var(--ink-muted);
+  }
+
+  .ov-prose :global(th) {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-primary);
+    background: color-mix(in srgb, var(--grid-hairline) 40%, transparent);
+  }
+
+  .ov-post-aside {
+    position: sticky;
+    top: calc(var(--hud-height) + 2rem);
+    min-width: 0;
+    border-top: 1px solid var(--grid-hairline);
+    border-bottom: 1px solid var(--grid-hairline);
+    padding-block: 1rem;
+  }
+
+  .ov-post-toc-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    color: var(--prism-cyan);
+    margin-bottom: 0.8rem;
+  }
+
+  .ov-post-toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .ov-toc-item a {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    line-height: 1.4;
+    display: block;
+  }
+
+  .ov-toc-item--sub {
+    padding-left: 0.85rem;
+    border-left: 1px solid var(--grid-hairline);
+  }
+
+  .ov-toc-item a:hover,
+  .ov-toc-item a:focus-visible {
+    color: var(--prism-cyan);
+  }
+
+  @media (max-width: 960px) {
+    .ov-post-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    .ov-post-aside {
+      position: static;
+      order: -1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ov-prose :global(pre) {
+      font-size: 0.71rem;
+      padding: 0.85rem 0.9rem;
+    }
+  }
+</style>

@@ -1,0 +1,263 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html {
+  background-color: var(--bg-void);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: transparent;
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  overflow-x: clip;
+  transition: color 0.3s ease;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  color: inherit;
+  border-radius: 0;
+}
+
+:focus-visible {
+  outline: 1px solid var(--prism-cyan);
+  outline-offset: 3px;
+}
+
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-fg);
+  -webkit-text-fill-color: var(--selection-fg);
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+
+::-moz-selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-fg);
+  -webkit-text-fill-color: var(--selection-fg);
+  text-shadow: none;
+}
+
+/* Bilingual static markup toggle */
+html[data-locale='en'] .ov-lang-vi,
+html:not([data-locale]) .ov-lang-vi {
+  display: none;
+}
+
+html[data-locale='vi'] .ov-lang-en {
+  display: none;
+}
+
+/* Persistent WebGL backdrop */
+.ov-void-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -3;
+  pointer-events: none;
+  display: block;
+  opacity: var(--void-backdrop-opacity, 1);
+  transition: opacity 0.35s ease;
+}
+
+/* Dim WebGL prism backdrop uniformly across full viewport on reading routes */
+html body:has(.ov-post-page, .ov-log-page, .ov-blog-index) .ov-void-canvas {
+  opacity: 0.22;
+}
+
+/* Analog film grain + Optical Blueprint inspection grid in both OPTIC and FORENSIC */
+.ov-grain-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+.ov-forensic-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--forensic-grid-opacity);
+  transition: opacity 0.35s ease;
+  background-image:
+    linear-gradient(to right, var(--grid-hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-hairline) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.ov-forensic-grid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--grid-crosshair);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'%3E%3Cpath d='M96 91v10M91 96h10' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'%3E%3Cpath d='M96 91v10M91 96h10' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+  -webkit-mask-size: 192px 192px;
+  mask-size: 192px 192px;
+  -webkit-mask-position: -32px -32px;
+  mask-position: -32px -32px;
+}
+
+/* Spatial Hairline Primitives (Zero Cards) */
+.ov-shell {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter-x);
+}
+
+.ov-hairline-x {
+  width: 100%;
+  height: 1px;
+  background: var(--grid-hairline);
+}
+
+.ov-hairline-y {
+  width: 1px;
+  height: 100%;
+  background: var(--grid-hairline);
+}
+
+.ov-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+}
+
+.ov-crosshair {
+  position: relative;
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+.ov-crosshair::before,
+.ov-crosshair::after {
+  content: '';
+  position: absolute;
+  background: var(--grid-crosshair);
+}
+
+.ov-crosshair::before {
+  left: 5px;
+  top: 0;
+  width: 1px;
+  height: 11px;
+}
+
+.ov-crosshair::after {
+  top: 5px;
+  left: 0;
+  width: 11px;
+  height: 1px;
+}
+
+.ov-section-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+  align-items: end;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--grid-hairline);
+  margin-bottom: clamp(2.5rem, 6vh, 4.5rem);
+}
+
+.ov-section-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: var(--prism-cyan);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ov-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 4vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.ov-section-sub {
+  grid-column: 2;
+  margin: 0;
+  max-width: 62ch;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  line-height: 1.65;
+}
+
+@media (max-width: 760px) {
+  .ov-section-header {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .ov-section-sub {
+    grid-column: 1;
+  }
+
+  .ov-section-title {
+    font-size: clamp(1.55rem, 7.2vw, 2.4rem);
+  }
+}
+
+.ov-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

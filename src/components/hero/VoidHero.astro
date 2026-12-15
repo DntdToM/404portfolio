@@ -1,0 +1,307 @@
+---
+import { IDENTITY } from '@/config/identity';
+import { en } from '@/i18n/en';
+import { vi } from '@/i18n/vi';
+---
+
+<section id="void-hero" class="ov-hero ov-shell" aria-label="Optical Void Introduction">
+  <div class="ov-hero-meta-top">
+    <div class="ov-hero-tag ov-mono">
+      <span class="ov-crosshair" aria-hidden="true"></span>
+      <span class="ov-lang-en">{en.hero.indexTag}</span>
+      <span class="ov-lang-vi">{vi.hero.indexTag}</span>
+    </div>
+    <div class="ov-hero-coords ov-mono">
+      <span class="ov-hero-coord-vals">{IDENTITY.locationCoords}</span>
+      <span class="ov-hero-sep">//</span>
+      <span class="ov-hero-loc-label">
+        <span class="ov-lang-en">{IDENTITY.locationLabel.en}</span>
+        <span class="ov-lang-vi">{IDENTITY.locationLabel.vi}</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="ov-hero-stage">
+    <div class="ov-hero-headline-wrap">
+      <p class="ov-hero-micro-top ov-mono">
+        <span class="ov-lang-en">{en.hero.microCopyTop}</span>
+        <span class="ov-lang-vi">{vi.hero.microCopyTop}</span>
+      </p>
+
+      <h1 class="ov-hero-title">
+        <span class="ov-hero-word-1 ov-mono">
+          <span class="ov-lang-en">{en.hero.titleLine1}</span>
+          <span class="ov-lang-vi">{vi.hero.titleLine1}</span>
+        </span>
+        <span class="ov-hero-word-2 ov-display">
+          <span class="ov-lang-en">{en.hero.titleLine2}</span>
+          <span class="ov-lang-vi">{vi.hero.titleLine2}</span>
+        </span>
+      </h1>
+
+      <p class="ov-hero-identity ov-mono">
+        <span>{IDENTITY.fullNamePlaceholder}</span>
+        <span class="ov-hero-sep">::</span>
+        <span class="ov-lang-en">{IDENTITY.role.en}</span>
+        <span class="ov-lang-vi">{IDENTITY.role.vi}</span>
+      </p>
+    </div>
+
+    <!-- Editorial Tilted Orbital Geometry + 4-Point Star Flare intersecting VOID via mix-blend-mode: difference -->
+    <svg
+      class="ov-hero-orbit"
+      viewBox="0 0 900 540"
+      fill="none"
+      aria-hidden="true"
+    >
+      <ellipse
+        cx="450"
+        cy="270"
+        rx="405"
+        ry="112"
+        transform="rotate(-16 450 270)"
+        stroke="#ffffff"
+        stroke-opacity="0.9"
+        stroke-width="1.35"
+      />
+      <ellipse
+        cx="450"
+        cy="270"
+        rx="290"
+        ry="74"
+        transform="rotate(11 450 270)"
+        stroke="#d8dce6"
+        stroke-opacity="0.65"
+        stroke-width="0.95"
+        stroke-dasharray="4 7"
+      />
+      <!-- 4-point optical star flare -->
+      <path
+        d="M450 38 L453 267 L682 270 L453 273 L450 502 L447 273 L218 270 L447 267 Z"
+        stroke="#ffffff"
+        stroke-opacity="0.68"
+        stroke-width="0.9"
+      />
+      <circle cx="450" cy="270" r="3" fill="#ffffff" />
+      <circle cx="788" cy="166" r="2.2" fill="#00f0ff" />
+      <circle cx="112" cy="374" r="2.2" fill="#ff2a6d" />
+      <!-- Two micro 4-point optical sparkles anchored directly on the tilted ellipse -->
+      <path
+        d="M779.2 109.5 L780.4 119.7 L790.6 120.9 L780.4 122.1 L779.2 132.3 L778.0 122.1 L767.8 120.9 L778.0 119.7 Z"
+        fill="#ffffff"
+        fill-opacity="0.92"
+      />
+      <path
+        d="M120.8 408.5 L121.9 417.9 L131.4 419.1 L121.9 420.3 L120.8 429.7 L119.7 420.3 L110.2 419.1 L119.7 417.9 Z"
+        fill="#ffffff"
+        fill-opacity="0.88"
+      />
+    </svg>
+  </div>
+
+  <div class="ov-hero-meta-bottom">
+    <p class="ov-hero-descriptor">
+      <span class="ov-lang-en">{en.hero.descriptor}</span>
+      <span class="ov-lang-vi">{vi.hero.descriptor}</span>
+    </p>
+
+    <div class="ov-hero-scroll-anchor ov-mono">
+      <span class="ov-hero-micro-bottom">
+        <span class="ov-lang-en">{en.hero.microCopyBottom}</span>
+        <span class="ov-lang-vi">{vi.hero.microCopyBottom}</span>
+      </span>
+      <a href="#plates-stream" class="ov-hero-scroll-link">
+        <span class="ov-lang-en">↓ {en.hero.scrollPrompt}</span>
+        <span class="ov-lang-vi">↓ {vi.hero.scrollPrompt}</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ov-hero {
+    position: relative;
+    min-height: 100dvh;
+    padding-top: calc(var(--hud-height) + 1.5rem);
+    padding-bottom: 2.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.75rem;
+  }
+
+  .ov-hero-meta-top,
+  .ov-hero-meta-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .ov-hero-meta-top {
+    align-items: center;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--grid-hairline);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+  }
+
+  .ov-hero-tag,
+  .ov-hero-coords {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.6rem;
+  }
+
+  .ov-hero-coord-vals {
+    white-space: nowrap;
+  }
+
+  .ov-hero-sep {
+    color: var(--prism-magenta);
+  }
+
+  .ov-hero-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding-block: clamp(2.5rem, 8vh, 6rem);
+  }
+
+  .ov-hero-orbit {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(94vw, 900px);
+    height: auto;
+    pointer-events: none;
+    z-index: 2;
+    mix-blend-mode: exclusion;
+  }
+
+  .ov-hero-headline-wrap {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    max-width: 100%;
+  }
+
+  .ov-hero-micro-top {
+    margin: 0 0 1.35rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    color: var(--prism-cyan);
+    text-transform: uppercase;
+  }
+
+  .ov-hero-title {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .ov-hero-word-1 {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: clamp(0.85rem, 1.45vw, 1.15rem);
+    font-weight: 500;
+    letter-spacing: 0.62em;
+    text-indent: 0.62em;
+    color: var(--hero-kicker-ink);
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+
+  .ov-hero-word-2 {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(3.35rem, 15.2vw, 12.6rem);
+    font-weight: 800;
+    line-height: 0.86;
+    letter-spacing: 0.08em;
+    text-indent: 0.08em;
+    text-transform: uppercase;
+    background: var(--hero-void-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: var(--hero-void-stroke);
+    filter: var(--hero-dispersion-filter);
+  }
+
+  .ov-hero-identity {
+    margin: 1.8rem 0 0;
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  .ov-hero-meta-bottom {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--grid-hairline);
+  }
+
+  .ov-hero-descriptor {
+    margin: 0;
+    max-width: 48ch;
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+  }
+
+  .ov-hero-scroll-anchor {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+  }
+
+  .ov-hero-micro-bottom {
+    color: var(--ink-muted);
+  }
+
+  .ov-hero-scroll-link {
+    color: var(--ink-primary);
+    border-bottom: 1px solid var(--prism-cyan);
+    padding-bottom: 0.15rem;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .ov-hero-scroll-link:hover {
+    color: var(--prism-cyan);
+  }
+
+  @media (max-width: 720px) {
+    .ov-hero-meta-top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.55rem;
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+    }
+
+    .ov-hero-micro-top {
+      font-size: 0.64rem;
+      letter-spacing: 0.15em;
+    }
+
+    .ov-hero-identity {
+      font-size: 0.66rem;
+      letter-spacing: 0.09em;
+    }
+
+    .ov-hero-scroll-anchor {
+      align-items: flex-start;
+    }
+  }
+</style>

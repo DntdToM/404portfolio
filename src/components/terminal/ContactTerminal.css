@@ -1,0 +1,196 @@
+.ov-terminal {
+  padding-top: var(--section-space);
+  padding-bottom: clamp(3rem, 7vh, 5rem);
+}
+
+.ov-terminal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 2.5rem 3.5rem;
+  border-top: 1px solid var(--grid-hairline);
+  border-bottom: 1px solid var(--grid-hairline);
+  padding-block: 2rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-cli-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.ov-cli-tip {
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--prism-cyan);
+}
+
+.ov-cli-log {
+  min-height: 150px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--grid-hairline);
+  border-bottom: 1px solid var(--grid-hairline);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.ov-cli-line {
+  margin: 0 0 0.3rem;
+  color: var(--ink-muted);
+  word-break: break-word;
+}
+
+.ov-cli-line--cmd {
+  color: var(--ink-primary);
+}
+
+.ov-cli-line--accent {
+  color: var(--prism-cyan);
+}
+
+.ov-cli-form {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  border-bottom: 1px solid var(--grid-hairline-strong);
+  padding-bottom: 0.45rem;
+}
+
+.ov-cli-prompt {
+  color: var(--prism-magenta);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.ov-cli-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  font-size: 0.78rem;
+  color: var(--ink-primary);
+  outline: none;
+}
+
+.ov-cli-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.ov-cli-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.ov-term-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--grid-hairline);
+  color: var(--ink-primary);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.ov-term-btn:hover,
+.ov-term-btn:focus-visible {
+  border-color: var(--prism-cyan);
+  color: var(--prism-cyan);
+}
+
+.ov-pgp-fp {
+  margin: 0.25rem 0 0;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  word-break: break-all;
+}
+
+.ov-signal-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+  border-left: 1px solid var(--grid-hairline);
+  padding-left: 2.5rem;
+}
+
+.ov-signal-title {
+  margin: 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-primary);
+}
+
+.ov-signal-field {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--grid-hairline-strong);
+  padding: 0.5rem 0;
+  font-size: 0.76rem;
+  color: var(--ink-primary);
+  outline: none;
+}
+
+.ov-signal-field:focus {
+  border-bottom-color: var(--prism-cyan);
+}
+
+.ov-signal-textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.ov-signal-status {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--prism-cyan);
+}
+
+.ov-footer-colophon {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 900px) {
+  .ov-terminal-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ov-signal-pane {
+    border-left: none;
+    border-top: 1px solid var(--grid-hairline);
+    padding-left: 0;
+    padding-top: 1.5rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .ov-cli-form {
+    gap: 0.45rem;
+  }
+
+  .ov-cli-prompt,
+  .ov-cli-input {
+    font-size: 0.7rem;
+  }
+
+  .ov-term-btn {
+    font-size: 0.64rem;
+    padding: 0.3rem 0.52rem;
+  }
+}
