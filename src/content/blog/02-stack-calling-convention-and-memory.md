@@ -47,15 +47,15 @@ Khi một tệp thực thi (`ELF32` hoặc `PE32`) được hệ điều hành n
 Địa chỉ thấp (ví dụ 0x08048000 ở ELF32 hoặc 0x00400000 ở PE32 không PIE/ASLR)
 ```
 
-Bảng đối chiếu phân vùng thực tế giữa một mẫu **PE32** (`UniKeyNT.exe`, `ImageBase = 0x00400000`) và **ELF32** không PIE (`buffer1`):
+Bảng đối chiếu phân vùng tiêu biểu giữa một mẫu **PE32** (`ImageBase = 0x00400000`) và **ELF32** (không bật PIE):
 
-| Phân vùng | Ví dụ trong `UniKeyNT.exe` (PE32) | Ví dụ trong `buffer1` (ELF32) | Quyền |
+| Phân vùng | Ví dụ trên PE32 (`0x00400000`) | Ví dụ trên ELF32 (`0x08048000`) | Quyền |
 |---|---|---|---|
-| `.text` | `0x00401000` (`_WinMain@16`, `phase_1`..`secret_phase`) | `0x080483a0` (`_start`, `get_shell`, `buf_overflow`, `main`) | R, X |
+| `.text` | `0x00401000` (`_WinMain@16`, `check_stage`, ...) | `0x080483a0` (`_start`, `get_shell`, `vuln`, `main`) | R, X |
 | `.rdata` / `.rodata` | `0x0043a000` (chuỗi thông báo, Jump Table `0x0043bffc`) | `0x080485c8` (`"Yay! You've called..."`, `"/bin/sh"`) | R |
 | `.data` | `0x00436000` (biến toàn cục có giá trị sẵn) | `0x0804a020` | R, W |
-| `.bss` | `0x0044c000` (`tree_root` tại `0x00462f88`, `node_head` tại `0x00462f8c`) | `0x0804a028` | R, W |
-| `.rsrc` | `0x00469000` (icon, giao diện, `UKHook35.dll` tại `RT_RCDATA #150`) | (không có trong ELF) | R |
+| `.bss` | `0x0044c000` (biến toàn cục chưa khởi tạo, con trỏ gốc Heap) | `0x0804a028` | R, W |
+| `.rsrc` | `0x00469000` (icon, dialog, tài nguyên `RT_RCDATA`) | (không có trong ELF) | R |
 
 ---
 
@@ -63,7 +63,7 @@ Bảng đối chiếu phân vùng thực tế giữa một mẫu **PE32** (`UniK
 
 Kiến trúc x86 lưu số nguyên nhiều byte theo chuẩn **Little-Endian**: byte có trọng số thấp nhất (LSB) nằm ở địa chỉ nhỏ nhất, byte trọng số cao nhất (MSB) nằm ở địa chỉ lớn nhất.
 
-Ví dụ với số nguyên 32-bit `0xDEADBEEF` lưu tại địa chỉ `0x0019ff10` (hoặc giá trị địa chỉ hàm `0x0804849b` trong `buffer1`):
+Ví dụ với số nguyên 32-bit `0xDEADBEEF` lưu tại địa chỉ `0x0019ff10` (tương tự khi ghi địa chỉ hàm đích `0x0804849b` vào payload):
 
 ```text
 Giá trị 32-bit: 0xDEADBEEF (MSB = DE, LSB = EF)
@@ -168,7 +168,7 @@ sequenceDiagram
 0x0F94  |  [EBP_helper + 0] : 0x00000FB0 (Saved EBP = EBP_calc)  <-- EBP = 0x0F94
 ```
 
-Chuỗi con trỏ `EBP_helper (0x0F94) -> 0x0FB0 -> 0x1000` gọi là **Frame Pointer Chain**. Trình gỡ lỗi (`x32dbg`, `GDB`) đi dọc theo chuỗi này và đọc từng ô `[ebp+4]` tương ứng để dựng danh sách **Call Stack** (`helper -> calc -> caller`). Ví dụ khi `verify_license_key` gọi `phase_4` (`0x00412739`) và `phase_4` đệ quy 6 tầng `func4`, chuỗi `Saved EBP` liên kết ngược từ `func4` qua `phase_4` về `verify_license_key`.
+Chuỗi con trỏ `EBP_helper (0x0F94) -> 0x0FB0 -> 0x1000` gọi là **Frame Pointer Chain**. Trình gỡ lỗi (`x32dbg`, `GDB`) đi dọc theo chuỗi này và đọc từng ô `[ebp+4]` tương ứng để dựng danh sách **Call Stack** (`helper -> calc -> caller`). Ví dụ khi `main` gọi `verify_input`, và `verify_input` gọi đệ quy nhiều tầng `recurse_fn`, chuỗi `Saved EBP` sẽ liên kết ngược từ `recurse_fn` qua `verify_input` về `main`.
 
 #### Bước 4: Epilogue (`leave; ret`) thu hồi frame và quay về
 Khi `helper` hoàn tất (`eax = 31`), CPU thực thi `leave` rồi `ret`:
@@ -190,7 +190,7 @@ Calling convention quy định vị trí truyền tham số, cách trả kết q
 | `cdecl` | Đẩy lên Stack từ phải sang trái (`push argN ... push arg1`) | **Caller** (`add esp, 4*N` ngay sau `call`) | Sau `call func` luôn thấy `add esp, 0x10` hoặc ghi đè `[esp]`, `[esp+4]` | GCC Linux, hàm C chuẩn (`printf`, `sscanf`) |
 | `stdcall` | Đẩy lên Stack từ phải sang trái | **Callee** (`ret N` ở cuối hàm con) | Cuối hàm thấy `retn 10h`; tên hàm hay có hậu tố `@16` | Win32 API, `_WinMain@16` |
 | `fastcall` | 2 tham số đầu qua `ECX`, `EDX`; phần còn lại qua Stack | **Callee** (`ret N`) | Thấy nạp `ecx`, `edx` trước `call` | Thư viện Windows tối ưu tốc độ |
-| `__usercall` (tùy biến trình biên dịch) | Dùng thanh ghi tùy ý (MinGW hay tối ưu `EAX`, `EDX` cho hàm `static`) | Tùy hàm | Hàm nội bộ đọc trực tiếp `eax`, `edx` không qua `push` (khi `F5` Hex-Rays dễ bị nhầm tham số giả) | `ukl_strlen`, `ukl_strings_not_equal`, `read_six_dashed` (`UniKeyNT.exe`) |
+| `__usercall` (tùy biến trình biên dịch) | Dùng thanh ghi tùy ý (MinGW hay tối ưu `EAX`, `EDX` cho hàm `static`) | Tùy hàm | Hàm nội bộ đọc trực tiếp `eax`, `edx` không qua `push` (khi `F5` Hex-Rays dễ bị nhầm tham số giả) | Các hàm nội bộ trong file biên dịch bởi MinGW/GCC (ví dụ `str_check`, `custom_len`) |
 
 ---
 
@@ -201,4 +201,4 @@ Calling convention quy định vị trí truyền tham số, cách trả kết q
 | Thời điểm cấp phát | Tự động khi vào hàm (`sub esp, N`) | Chủ động lúc chạy (`malloc`, `calloc`, `HeapAlloc`) | Cố định lúc biên dịch và nạp chương trình |
 | Giải phóng | Tự động khi rời hàm (`leave` / `add esp, N`) | Chủ động gọi `free()` | Tồn tại suốt vòng đời tiến trình |
 | Địa chỉ | Thay đổi theo tầng gọi hàm (và ASLR nếu bật) | Động trên vùng Heap; chỉ con trỏ gốc (như `node_head` ở `0x00462f8c`) nằm ở `.bss` | Cố định nếu tắt PIE/ASLR |
-| Ví dụ thực tế | `buf[25]` tại `[ebp-0x27]` (`buffer1`); mảng `a[6]` | 6 nút `bomb_node` (12 byte/nút qua `malloc(0xc)`) và 15 nút BST `tnode` | `tree_root` (`0x00462f88`), `g_state` (`0x004630a0`); biến tĩnh `input`, `sum` |
+| Ví dụ thực tế | `char buf[25]` tại `[ebp-0x27]`, mảng `int a[6]` | Các nút Linked List (`malloc(12)`) hoặc cây BST cấp phát động | Con trỏ gốc `tree_root` (`0x00462f88`), biến toàn cục `input`, `sum` |

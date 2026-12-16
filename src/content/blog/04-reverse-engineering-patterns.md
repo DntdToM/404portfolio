@@ -87,12 +87,12 @@ Khi thấy một hàm có lệnh `call` tới chính địa chỉ bắt đầu c
 2. Xác định **công thức gộp kết quả** ngay phía sau lệnh `call` đệ quy.
 
 Hai mẫu đệ quy kinh điển thường gặp:
-- **Tính lũy thừa `func4(x, y)` (`0x004121f9`):** Khi `y == 0` trả về `1`; ngược lại trả về `x * func4(x, y - 1)`, tức `x^y`.
-- **Duyệt cây nhị phân tìm kiếm `fun7(node, x)` (`0x00411f70`):**
+- **Tính lũy thừa `pow_rec(x, y)` (`0x004121f9`):** Khi `y == 0` trả về `1`; ngược lại trả về `x * pow_rec(x, y - 1)`, tức `x^y`.
+- **Duyệt cây nhị phân tìm kiếm `bst_find(node, x)` (`0x00411f70`):**
   - `node == NULL` → trả về `-1`.
   - `node->value == x` → trả về `0`.
-  - `node->value > x` (rẽ Trái `[edx+4]`) → `add eax, eax` = `2 * fun7(left, x)` (luôn là số **chẵn**).
-  - `node->value < x` (rẽ Phải `[edx+8]`) → `lea eax, [eax+eax*1+1]` = `2 * fun7(right, x) + 1` (luôn là số **lẻ**).
+  - `node->value > x` (rẽ Trái `[edx+4]`) → `add eax, eax` = `2 * bst_find(left, x)` (luôn là số **chẵn**).
+  - `node->value < x` (rẽ Phải `[edx+8]`) → `lea eax, [eax+eax*1+1]` = `2 * bst_find(right, x) + 1` (luôn là số **lẻ**).
   - Nhờ tính chẵn/lẻ này, từ kết quả đích (ví dụ `3`) ta suy ngược trực tiếp đường đi trên cây mà không cần thử tất cả nhánh: `3 = 2*(1) + 1` (Phải) → `1 = 2*(0) + 1` (Phải) → `0` (tại nút đích trả về `0`, hoặc có thể đi qua nhánh Trái trước đó vì `2 × 0 = 0`).
 
 ### 2.6. Cấu trúc dữ liệu động trên Heap (`struct`, Linked List, BST)
@@ -101,19 +101,19 @@ Trong Assembly không có tên trường của `struct`, mà biểu diễn qua �
 
 | Kiểu dữ liệu | Bố cục bộ nhớ trên Heap (`malloc(0xc)` = 12 byte) | Cách nhận diện trong ASM |
 |---|---|---|
-| Danh sách liên kết `bomb_node` | `[ptr + 0]`: `int value`<br/>`[ptr + 4]`: `int id`<br/>`[ptr + 8]`: `bomb_node *next` | Duyệt danh sách bằng `mov edx, DWORD PTR [edx+0x8]` trong vòng lặp cho tới khi gặp `0` (`NULL`). |
-| Cây BST `tnode` | `[ptr + 0]`: `int value`<br/>`[ptr + 4]`: `tnode *left`<br/>`[ptr + 8]`: `tnode *right` | Rẽ nhánh trái/phải qua `[edx+0x4]` và `[edx+0x8]` sau khi so sánh `DWORD PTR [edx]` với khóa tìm kiếm. |
+| Danh sách liên kết (`Node`) | `[ptr + 0]`: `int value`<br/>`[ptr + 4]`: `int id`<br/>`[ptr + 8]`: `struct Node *next` | Duyệt danh sách bằng `mov edx, DWORD PTR [edx+0x8]` trong vòng lặp cho tới khi gặp `0` (`NULL`). |
+| Cây BST (`TreeNode`) | `[ptr + 0]`: `int value`<br/>`[ptr + 4]`: `struct TreeNode *left`<br/>`[ptr + 8]`: `struct TreeNode *right` | Rẽ nhánh trái/phải qua `[edx+0x4]` và `[edx+0x8]` sau khi so sánh `DWORD PTR [edx]` với khóa tìm kiếm. |
 
 ---
 
-## 3. Đặc thù Dịch ngược trên Windows (`UniKeyNT.exe`)
+## 3. Đặc thù Dịch ngược trên Windows (`PE32 GUI`)
 
 | Cơ chế Windows | Cách chương trình sử dụng | Cách kiểm tra nhanh |
 |---|---|---|
 | Điểm vào GUI `_WinMain@16` | Không bắt đầu ở `main(argc, argv)`, tạo cửa sổ/hộp thoại và vòng lặp thông điệp | Tìm hàm `_WinMain@16` hoặc lần từ chuỗi trên giao diện |
-| Tài nguyên nhúng `.rsrc` | Gọi `FindResourceW`, `LoadResource`, `LockResource` nạp kiểu `RT_RCDATA` theo Resource ID để giải nén file (ví dụ `UKHook35.dll` tại ID `150`) | Xem tham số đẩy vào `FindResourceW` hoặc xem mục `.rsrc` bằng tool/IDA |
-| Windows Registry | Lưu trạng thái bản quyền qua `RegOpenKeyExW` / `RegSetValueExW` / `RegQueryValueExW` tại `HKCU\Software\...` | Theo dõi tham số truyền vào API Registry hoặc reset bằng `reg delete` |
-| Global Hook (`WH_KEYBOARD`) | `SetWindowsHookEx(WH_KEYBOARD, ...)` bắt phím trên mọi ứng dụng nên Windows bắt buộc tiêm mã callback từ file `.dll` riêng vào không gian địa chỉ tiến trình khác | Giải thích lý do phải nhúng và giải nén `UKHook35.dll` vào `%TEMP%` |
+| Tài nguyên nhúng `.rsrc` | Gọi `FindResourceW`, `LoadResource`, `LockResource` nạp kiểu `RT_RCDATA` theo Resource ID để giải nén file (ví dụ một DLL tại ID `150`) | Xem tham số đẩy vào `FindResourceW` hoặc xem mục `.rsrc` bằng tool/IDA |
+| Windows Registry | Lưu trạng thái cấu hình/bản quyền qua `RegOpenKeyExW` / `RegSetValueExW` / `RegQueryValueExW` tại `HKCU\Software\...` | Theo dõi tham số truyền vào API Registry hoặc xóa key để thử lại |
+| Global Hook (`WH_KEYBOARD`) | `SetWindowsHookEx(WH_KEYBOARD, ...)` bắt phím trên mọi ứng dụng nên Windows bắt buộc tiêm mã callback từ file `.dll` riêng vào không gian địa chỉ tiến trình khác | Giải thích lý do nhiều app GUI phải nhúng và giải nén `.dll` vào `%TEMP%` |
 
 ---
 

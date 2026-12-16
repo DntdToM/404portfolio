@@ -56,9 +56,9 @@ VA (Virtual Address) = ImageBase + RVA (Relative Virtual Address)
 Raw File Offset      = (VA - Section_VA) + Section_RawOffset
 ```
 
-Ví dụ minh họa trên mẫu PE32 `UniKeyNT.exe`:
+Ví dụ quy đổi địa chỉ trên một tệp PE32 thực tế:
 - Section `.rdata` có `VA = 0x0043a000` và `RawOffset = 0x38a00`.
-- Jump Table ở `VA = 0x0043bffc` → vị trí byte trong file `UniKeyNT.exe` là `0x0043bffc - 0x0043a000 + 0x38a00 = 0x3a9fc`.
+- Jump Table ở `VA = 0x0043bffc` → vị trí byte trong file trên đĩa là `0x0043bffc - 0x0043a000 + 0x38a00 = 0x3a9fc`.
 - Khi `DYNAMIC_BASE = 0` (tắt ASLR) và không có PIE (`ELF EXEC`), `VA` trong IDA/`objdump` khớp 100% với địa chỉ thực tế khi debug trong `x32dbg` hoặc `GDB`.
 
 ### 1.3. Các cơ chế bảo vệ tệp nhị phân
@@ -78,16 +78,16 @@ Quy trình khảo sát nhanh một tệp thực thi trước khi mở giao diệ
 
 | Lệnh | Mục đích | Ví dụ tham khảo |
 |---|---|---|
-| `file <bin>` | Xác định kiến trúc (32/64-bit), liên kết động/tĩnh, stripped hay chưa | `file buffer1` → `ELF 32-bit LSB executable... not stripped` |
-| `sha256sum <bin>` | Kiểm tra tính toàn vẹn tệp trước khi phân tích | Đối chiếu với tệp `SHA256SUMS.txt` đi kèm mẫu |
+| `file <bin>` | Xác định kiến trúc (32/64-bit), liên kết động/tĩnh, stripped hay chưa | `file ./app` → `ELF 32-bit LSB executable... not stripped` |
+| `sha256sum <bin>` | Kiểm tra tính toàn vẹn tệp trước khi phân tích | `sha256sum ./target.exe` đối chiếu mã băm gốc trước khi phân tích |
 | `strings -n 6 <bin>` | Trích xuất chuỗi ASCII (`-e l` để đọc UTF-16LE trên Windows) | Tìm thông báo lỗi, chuỗi mẫu `sscanf`, mật khẩu cứng |
-| `nm -n <elf>` | Liệt kê bảng ký hiệu (tên hàm, biến toàn cục) sắp theo địa chỉ | `nm -n buffer1` → thấy `get_shell`, `buf_overflow` |
-| `readelf -lW <elf>` | Xem Segment (LOAD, `GNU_STACK`, `GNU_RELRO`), kiểm tra NX & PIE | Kiểm tra quyền `RW` của `GNU_STACK` trên `buffer1` |
+| `nm -n <elf>` | Liệt kê bảng ký hiệu (tên hàm, biến toàn cục) sắp theo địa chỉ | `nm -n ./app` → thấy danh sách hàm (`get_shell`, `vuln`, `main`) |
+| `readelf -lW <elf>` | Xem Segment (LOAD, `GNU_STACK`, `GNU_RELRO`), kiểm tra NX & PIE | Kiểm tra quyền `RW` của `GNU_STACK` trên tệp ELF |
 | `readelf -S <elf>` | Xem bảng Section (`.text`, `.rodata`, `.data`, `.bss`), kích thước & offset | Lấy `Off` và `Addr` của `.rodata` |
-| `objdump -p <pe>` | Đọc PE Header: `Magic`, `ImageBase`, `DllCharacteristics`, Data Directories | `objdump -p UniKeyNT.exe` |
-| `objdump -t <bin>` | Liệt kê symbol table (dùng được cho cả ELF và PE không strip) | `objdump -t UniKeyNT.exe \| grep -E "phase_\|fun7\|tree_root"` |
-| `objdump -d -M intel <bin>` | Disassemble mã máy sang Assembly chuẩn Intel | `objdump -d -M intel buffer1` |
-| `objdump -s -j .rodata <bin>` | Dump nội dung hex + ASCII của một section cụ thể | `objdump -s -j .rodata simple-buffer` |
+| `objdump -p <pe>` | Đọc PE Header: `Magic`, `ImageBase`, `DllCharacteristics`, Data Directories | `objdump -p ./app.exe` |
+| `objdump -t <bin>` | Liệt kê symbol table (dùng được cho cả ELF và PE không strip) | `objdump -t ./app \| grep -E "check_\|validate\|root"` |
+| `objdump -d -M intel <bin>` | Disassemble mã máy sang Assembly chuẩn Intel | `objdump -d -M intel ./app` |
+| `objdump -s -j .rodata <bin>` | Dump nội dung hex + ASCII của một section cụ thể | `objdump -s -j .rodata ./app` |
 
 ---
 
@@ -98,7 +98,7 @@ Quy trình khảo sát nhanh một tệp thực thi trước khi mở giao diệ
 | Phím / Thao tác | Tác dụng & Ngữ cảnh sử dụng |
 |---|---|
 | `Shift + F12` | Mở **Strings window**, dùng `Ctrl + F` tìm chuỗi mồi (`exploded`, `Congrats!`, `%d`) rồi bấm `X` để tìm nơi sử dụng. |
-| `Shift + F3` | Mở cửa sổ **Functions** để tìm nhanh hàm mục tiêu (`phase_1`, `userpass`, `buf_overflow`). |
+| `Shift + F3` | Mở cửa sổ **Functions** để tìm nhanh hàm mục tiêu (`check_pass`, `validate`, `vuln_func`). |
 | `F5` | **Decompile** hàm hiện tại sang mã giả C (Hex-Rays) để nắm luồng logic tổng thể nhanh hơn đọc ASM thuần. |
 | `Tab` | Đồng bộ qua lại đúng tại dòng đang đứng giữa **Pseudocode (C)** và **IDA View (ASM)**. |
 | `Space` | Chuyển đổi qua lại giữa **Graph View** (thấy rõ nhánh `if/else`, vòng lặp) và **Linear View**. |
@@ -110,11 +110,11 @@ Quy trình khảo sát nhanh một tệp thực thi trước khi mở giao diệ
 
 ### 3.2. Xử lý lỗi Decompiler hiển thị tham số giả (`__usercall`)
 
-Một số hàm nội bộ trong PE32 tối ưu bằng MinGW như `ukl_strlen` hoặc `ukl_strings_not_equal` nhận đối số qua thanh ghi `EAX`, `EDX` thay vì Stack, khiến `F5` sinh biến giả (`v5`, `v6`, `v7`). Hai cách xử lý:
+Một số hàm nội bộ trong PE32 tối ưu bằng MinGW như `custom_strlen` hoặc `str_not_equal` nhận đối số qua thanh ghi `EAX`, `EDX` thay vì Stack, khiến `F5` sinh biến giả (`v5`, `v6`, `v7`). Hai cách xử lý:
 1. **Kiểm tra nhanh:** Đặt con trỏ ở dòng gọi hàm trong Pseudocode, bấm `Tab` để xem trực tiếp các lệnh `mov eax, ...` / `mov edx, ...` ngay phía trên `call`.
 2. **Sửa chữ ký hàm:** Mở hàm con, bấm `Y` và khai báo rõ quy ước `__usercall` kèm vị trí thanh ghi:
    ```c
-   int __usercall ukl_strings_not_equal@<eax>(const char *@<eax>, const char *@<edx>)
+   int __usercall str_not_equal@<eax>(const char *@<eax>, const char *@<edx>)
    ```
    Sau đó quay về hàm cha (`Esc`) và bấm `F5` lại để Hex-Rays cập nhật tham số thật.
 
@@ -133,10 +133,10 @@ Với tệp PE32 (`Magic = 010b`), sử dụng **`x32dbg.exe`** (không dùng `x
 
 | Lệnh / Phím | Tác dụng |
 |---|---|
-| `bp <tên_hàm \| địa_chỉ>` | Đặt Breakpoint tại đầu hàm (ví dụ `bp explode_bomb`, `bp phase_1`). |
+| `bp <tên_hàm \| địa_chỉ>` | Đặt Breakpoint tại đầu hàm (ví dụ `bp check_pass`, `bp 0x00412100`). |
 | `F9` | **Run** — chạy tiếp cho tới khi chạm Breakpoint kế tiếp. |
 | `F8` | **Step Over** — thực thi 1 dòng ASM; nếu là `call` thì chạy hết hàm con rồi dừng ở dòng ngay sau `call`. |
-| `F7` | **Step Into** — đi vào bên trong hàm con được gọi bởi `call` (dùng khi kiểm tra `func4`, `fun7`). |
+| `F7` | **Step Into** — đi vào bên trong hàm con được gọi bởi `call` (dùng khi kiểm tra hàm đệ quy). |
 | `F4` | **Run to selection** — chạy vọt qua vòng lặp tới đúng dòng đang chọn. |
 | `Ctrl + F9` | **Execute till return** — chạy thẳng ra tới lệnh `ret` của hàm hiện tại. |
 | `Ctrl + F2` | **Restart** — khởi động lại tiến trình từ đầu để thử input mới (giữ nguyên breakpoint). |
@@ -155,7 +155,7 @@ Khi phân tích các tệp ELF32 trên Linux, các thao tác trong `gdb` tương
 | Thao tác cần làm | Lệnh trong `gdb` | Tương đương trên `x32dbg` |
 |---|---|---|
 | Chuyển hiển thị sang cú pháp Intel | `set disassembly-flavor intel` | (mặc định là Intel) |
-| Đặt Breakpoint tại hàm hoặc địa chỉ | `b buf_overflow` hoặc `b *0x080484fc` | `bp buf_overflow` / `bp 0x080484fc` |
+| Đặt Breakpoint tại hàm hoặc địa chỉ | `b vuln_func` hoặc `b *0x080484fc` | `bp vuln_func` / `bp 0x080484fc` |
 | Chạy chương trình (có truyền input từ file) | `r < input.txt` hoặc `r arg1 arg2` | `F9` |
 | Chạy qua 1 lệnh ASM (Step Over) | `ni` (`nexti`) | `F8` |
 | Đi vào trong hàm `call` (Step Into) | `si` (`stepi`) | `F7` |

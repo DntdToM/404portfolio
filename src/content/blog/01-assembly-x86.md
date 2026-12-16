@@ -35,7 +35,7 @@ Khi viết mã nguồn hợp ngữ cho trình biên dịch GNU Assembler (`as`),
 
 > **Lưu ý quan trọng với lệnh `cmp`:**
 > - Trong Intel: `cmp a, b` tính `a - b` để cập nhật cờ, rồi các lệnh `jg`/`jl` hiểu theo nghĩa `a > b` / `a < b`.
-> - Trong AT&T: `cmpl %ecx, en` tính `en - %ecx` (toán hạng sau trừ toán hạng trước). Ví dụ trong bài đếm ký số `c2.4.s`, cặp lệnh `cmpl %ecx, en` kèm `jl .Done` có nghĩa là nhảy tới `.Done` khi `en < %ecx` (tức `%ecx > en`).
+> - Trong AT&T: `cmpl %ecx, en` tính `en - %ecx` (toán hạng sau trừ toán hạng trước). Ví dụ, cặp lệnh `cmpl %ecx, en` kèm `jl .Done` có nghĩa là nhảy tới `.Done` khi `en < %ecx` (tức `%ecx > en`).
 
 ---
 
@@ -105,7 +105,7 @@ Trong đó `Scale ∈ {1, 2, 4, 8}` (thường tương ứng kích thước ph�
 Ví dụ thực tế thường gặp khi dịch ngược:
 - Truy cập phần tử mảng `int` trên Stack: `mov eax, DWORD PTR [ebp + eax*4 - 0x48]`.
 - Nhảy qua bảng Jump Table: `jmp DWORD PTR [eax*4 + 0x43bffc]`.
-- Truy cập ký tự thứ 2 của bộ đệm tĩnh (`c2.2.s`): `movzbl input+1, %ebx`.
+- Truy cập ký tự thứ 2 của bộ đệm tĩnh: `movzbl input+1, %ebx`.
 
 ### 3.2. Phân biệt `MOV` và `LEA`
 
@@ -189,8 +189,8 @@ Trong kiến trúc x86 Linux 32-bit, chương trình user-space giao tiếp vớ
 Quy trình biên dịch và liên kết thủ công thành tệp ELF32:
 
 ```bash
-as --32 -o c2.1.o c2.1.s
-ld -m elf_i386 -o c2.1 c2.1.o
+as --32 -o main.o main.s
+ld -m elf_i386 -o main main.o
 ```
 
 ---
@@ -201,17 +201,17 @@ ld -m elf_i386 -o c2.1 c2.1.o
 
 Do bảng mã ASCII đặt `'0'` tại `48` (`0x30`) đến `'9'` tại `57` (`0x39`):
 - **Ký tự sang số:** `subb $'0', %al` (chuyển `'5'` thành `5`).
-- **Số có nhiều chữ số (`c2.5.s`):** nhân từng hàng với trọng số lũy thừa 10:
+- **Chuyển chuỗi nhiều chữ số sang số nguyên:** nhân từng hàng với trọng số lũy thừa 10:
 
 ```text
 year = d0 × 1000 + d1 × 100 + d2 × 10 + d3
 ```
 
-- **Số sang chuỗi 2 chữ số (`c2.5.s`):** chia số đó cho `10` bằng `divl %ebx` (`%ebx = 10`), thương `%al` là hàng chục, dư `%dl` là hàng đơn vị, sau đó cộng `'0'` vào cả hai rồi ghi ra bộ nhớ `res` và `res+1`.
+- **Chuyển số nguyên sang chuỗi 2 chữ số:** chia số đó cho `10` bằng `divl %ebx` (`%ebx = 10`), thương `%al` là hàng chục, dư `%dl` là hàng đơn vị, sau đó cộng `'0'` vào cả hai rồi ghi ra bộ nhớ `res` và `res+1`.
 
-### 6.2. Mô phỏng vòng lặp bảo toàn thanh ghi qua Stack (`c2.4.s`)
+### 6.2. Mô phỏng vòng lặp bảo toàn thanh ghi qua Stack
 
-Trong bài toán đếm số chia hết cho 10 (`c2.4.s`), thanh ghi `%ecx` được dùng làm biến chạy `i` từ `st` đến `en`. Tuy nhiên bên trong thân vòng lặp cần dùng `%ecx = 10` làm số chia cho lệnh `divl %ecx`. Để không làm mất giá trị biến chạy `i`, chương trình đẩy `%ecx` lên Stack trước khi tính toán và lấy lại sau đó:
+Xét bài toán lặp biến chạy `i` từ `st` đến `en` và đếm các số chia hết cho 10: thanh ghi `%ecx` được dùng làm biến chạy `i`. Tuy nhiên bên trong thân vòng lặp cần dùng `%ecx = 10` làm số chia cho lệnh `divl %ecx`. Để không làm mất giá trị biến chạy `i`, chương trình đẩy `%ecx` lên Stack trước khi tính toán và lấy lại sau đó:
 
 ```mermaid
 flowchart TD
