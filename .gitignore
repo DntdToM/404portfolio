@@ -15,8 +15,9 @@ crts/
 *.p12
 *.zip
 
-# Raw source photography already compiled into src/assets/photos/plate-*.png
+# Raw source photography & local draft notes (including notes/README.md)
 .img/
+notes/
 
 # OS / editor artifacts
 .DS_Store

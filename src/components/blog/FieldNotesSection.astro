@@ -5,7 +5,7 @@ import { vi } from '@/i18n/vi';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 4);
+  .slice(0, 8);
 
 function formatDate(d: Date): string {
   return d.toISOString().slice(0, 10);

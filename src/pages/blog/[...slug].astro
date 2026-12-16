@@ -113,6 +113,96 @@ const dateStr = post.data.pubDate.toISOString().slice(0, 10);
   </article>
 
   <ContactTerminal client:load />
+
+  <script>
+    const MERMAID_CDN = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+    async function renderMermaidBlocks() {
+      const blocks = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '.ov-prose pre[data-language="mermaid"], .ov-prose .ov-mermaid[data-mermaid-src]'
+        )
+      );
+      if (blocks.length === 0) return;
+
+      let mermaid: any;
+      try {
+        const mod = await import(/* @vite-ignore */ MERMAID_CDN);
+        mermaid = mod.default ?? mod;
+      } catch {
+        return; // Keep readable code fallback when offline
+      }
+
+      const mode = document.documentElement.getAttribute('data-mode') === 'forensic' ? 'forensic' : 'optic';
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme: 'base',
+        themeVariables:
+          mode === 'forensic'
+            ? {
+                background: '#ecece6',
+                primaryColor: '#e2e3dc',
+                primaryTextColor: '#090a0d',
+                primaryBorderColor: '#007782',
+                lineColor: '#424652',
+                secondaryColor: '#e9eae3',
+                tertiaryColor: '#ecece6',
+                fontFamily: 'JetBrains Mono, Be Vietnam Pro, monospace',
+                fontSize: '13px',
+              }
+            : {
+                background: '#06070a',
+                primaryColor: '#0c0f16',
+                primaryTextColor: '#f5f6fa',
+                primaryBorderColor: '#00f0ff',
+                lineColor: '#848996',
+                secondaryColor: '#11131b',
+                tertiaryColor: '#06070a',
+                fontFamily: 'JetBrains Mono, Be Vietnam Pro, monospace',
+                fontSize: '13px',
+              },
+      });
+
+      for (let idx = 0; idx < blocks.length; idx += 1) {
+        const el = blocks[idx];
+        const src = el.dataset.mermaidSrc ?? el.textContent?.trim() ?? '';
+        if (!src) continue;
+
+        try {
+          const { svg } = await mermaid.render(`ov-mmd-${Date.now()}-${idx}`, src);
+          const container =
+            el.classList.contains('ov-mermaid') ? el : document.createElement('div');
+          container.className = 'ov-mermaid';
+          container.dataset.mermaidSrc = src;
+          container.innerHTML = svg;
+          if (el !== container) {
+            el.replaceWith(container);
+          }
+        } catch {
+          // Leave existing block untouched if syntax fails
+        }
+      }
+    }
+
+    let modeObserver: MutationObserver | null = null;
+    const initBlogMermaid = () => {
+      renderMermaidBlocks();
+      modeObserver?.disconnect();
+      modeObserver = new MutationObserver(() => {
+        renderMermaidBlocks();
+      });
+      modeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-mode'],
+      });
+    };
+
+    document.addEventListener('astro:page-load', initBlogMermaid);
+    if (document.readyState !== 'loading') {
+      queueMicrotask(initBlogMermaid);
+    }
+  </script>
 </BaseLayout>
 
 <style>
@@ -332,7 +422,23 @@ const dateStr = post.data.pubDate.toISOString().slice(0, 10);
     border: 1px solid var(--grid-hairline);
     padding: 0.55rem 0.75rem;
     text-align: left;
-    color: var(--ink-muted);
+    color: color-mix(in srgb, var(--ink-primary) 86%, var(--ink-muted));
+  }
+
+  .ov-prose :global(.ov-mermaid) {
+    margin: 1.4rem 0 1.65rem;
+    padding: 1.15rem;
+    border: 1px solid var(--grid-hairline-strong);
+    border-left: 2px solid var(--prism-cyan);
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .ov-prose :global(.ov-mermaid svg) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
   }
 
   .ov-prose :global(th) {
